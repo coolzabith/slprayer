@@ -2,10 +2,22 @@ import { useMemo } from 'react'
 import august from '../data/august.json'
 import september from '../data/september.json'
 import october from '../data/october.json'
+import november from '../data/november.json'
+import december from '../data/december.json'
+import january from '../data/january.json'
+import february from '../data/february.json'
+import march from '../data/march.json'
+import april from '../data/april.json'
+import may from '../data/may.json'
+import june from '../data/june.json'
+import july from '../data/july.json'
 import { dateKey } from '../utils/date'
 import { parsePrayerTime, prayers, type DaySchedule, type PrayerName } from '../utils/prayer'
 
-const schedules: DaySchedule[] = [...august, ...september, ...october]
+const schedules: DaySchedule[] = [
+  ...august, ...september, ...october, ...november, ...december,
+  ...january, ...february, ...march, ...april, ...may, ...june, ...july,
+]
 
 export function usePrayerTimes(now: Date) {
   return useMemo(() => {
