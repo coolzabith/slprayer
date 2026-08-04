@@ -13,7 +13,7 @@ export default function PrayerDashboard({ now }: { now: Date }) {
   return <main className="shell"><header><div className="brand"><span className="brand-mark">✦</span><div><p>SALAH ORBIT</p><h1>Islamic Dashboard</h1></div></div><div className="date-area"><Clock now={now}/><span><CalendarDays size={14}/>{friendlyDate(now)}</span></div></header>
     <motion.section className="hero glass" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .55, ease: 'easeOut' }}>
       <div className="hero-label"><span className="pulse-ring"/> LIVE PRAYER STATUS</div>
-      <div className="hero-grid"><div className="now-block"><span>CURRENT PRAYER</span><h2>{current.name}</h2><time>{formatPrayerTime(today[current.key])}</time></div><Countdown target={next.time} now={now}/><div className="next-block"><span>NEXT PRAYER</span><h3>{next.name}</h3><time>{formatPrayerTime(today[next.key])}</time><p><Sunrise size={15}/> Sunrise {formatPrayerTime(today.sunrise)}</p></div></div>
+      <div className="hero-grid"><div className="now-block"><span>CURRENT PRAYER</span><h2>{current.name}</h2><time>{formatPrayerTime(current.displayTime)}</time></div><Countdown target={next.time} now={now}/><div className="next-block"><span>NEXT PRAYER</span><h3>{next.name}</h3><time>{formatPrayerTime(today[next.key])}</time><p><Sunrise size={15}/> Sunrise {formatPrayerTime(today.sunrise)}</p></div></div>
     </motion.section>
     <PrayerProgress currentIndex={currentIndex}/>
     <section className="prayer-grid">{entries.map((entry) => <PrayerCard key={entry.key} name={entry.name} icon={entry.icon} time={today[entry.key]} status={status(entry.name)}/>)}</section>

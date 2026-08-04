@@ -6,7 +6,6 @@ import { formatPrayerTime, remaining } from '../utils/prayer'
 
 export default function MobileDashboard({ now }: { now: Date }) {
   const { today, entries, current, next, status } = usePrayerTimes(now)
-  const currentTime = today[current.key]
 
   return <main className="mobile-app">
     <header className="mobile-header">
@@ -18,7 +17,7 @@ export default function MobileDashboard({ now }: { now: Date }) {
 
     <motion.section className="mobile-orbit" initial={{ opacity: 0, scale: .94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .5 }}>
       <div className="orbit-ring ring-a"/><div className="orbit-ring ring-b"/><span className="orbit-dot dot-a"/><span className="orbit-dot dot-b"/>
-      <div className="orbit-core"><p>CURRENT PRAYER</p><h2>{current.name}</h2><time>{formatPrayerTime(currentTime)}</time><span>IN PROGRESS</span></div>
+      <div className="orbit-core"><p>CURRENT PRAYER</p><h2>{current.name}</h2><time>{formatPrayerTime(current.displayTime)}</time><span>IN PROGRESS</span></div>
     </motion.section>
 
     <section className="mobile-next-card">
