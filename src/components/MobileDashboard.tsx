@@ -9,8 +9,7 @@ export default function MobileDashboard({ now }: { now: Date }) {
 
   return <main className="mobile-app">
     <header className="mobile-header">
-      <div><p>ASSALAMU ALAIKUM</p><h1>Prayer <em>Orbit</em></h1></div>
-      <button className="location-button" aria-label="Prayer location"><MapPin size={17}/></button>
+      <div><p>ASSALAMU ALAIKUM</p><h1>Zabith, <em>Pray First.</em></h1></div>
     </header>
 
     <div className="mobile-date"><CalendarDays size={13}/><span>{friendlyDate(now)}</span><i/><strong>{clockTime(now)}</strong></div>
@@ -26,7 +25,7 @@ export default function MobileDashboard({ now }: { now: Date }) {
     </section>
 
     <section className="mobile-schedule">
-      <div className="mobile-section-heading"><div><p>TODAY'S SCHEDULE</p><span>Sunrise {formatPrayerTime(today.sunrise)}</span></div><button aria-label="View full prayer schedule">View all <ChevronRight size={15}/></button></div>
+      <div className="mobile-section-heading"><div><p>TODAY'S SCHEDULE</p><span>Sunrise {formatPrayerTime(today.sunrise)}</span></div></div>
       <div className="mobile-prayer-list">{entries.map((entry, index) => {
         const state = status(entry.name)
         return <motion.div className={`mobile-prayer-row ${state}`} key={entry.key} initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * .07 }}>
@@ -34,7 +33,5 @@ export default function MobileDashboard({ now }: { now: Date }) {
         </motion.div>
       })}</div>
     </section>
-
-    <nav className="mobile-nav" aria-label="Primary navigation"><button className="selected"><Compass size={20}/><span>Today</span></button><button><CalendarDays size={20}/><span>Calendar</span></button><button><Sunrise size={20}/><span>Qibla</span></button><button><Settings size={20}/><span>Settings</span></button></nav>
   </main>
 }
