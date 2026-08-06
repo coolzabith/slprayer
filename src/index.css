@@ -99,6 +99,8 @@ select { color: #e8fbff; background: #101a29e8; border: 1px solid #9defff30; bor
 .qibla-page h2 { margin: 0 0 8px; font-size: 21px; letter-spacing: -.03em; }
 .qibla-page p { margin: 0 auto 10px; max-width: 280px; color: #8fa4b8; font-size: 12px; }
 .qibla-error { color: #ffd166 !important; }
+.qibla-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 13px; }
+.qibla-debug { display: grid; gap: 5px; margin-top: 14px; padding: 10px; border: 1px solid #9fdfee18; border-radius: 12px; color: #7f98af; font: 9px 'DM Mono', monospace; text-align: left; }
 .mobile-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: #f1feff; border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 .mobile-settings-page { margin-top: 24px; padding: 16px; }
 .name-setting { display: grid; gap: 8px; margin-bottom: 12px; color: #86a0b8; font: 10px 'DM Mono', monospace; letter-spacing: .14em; }

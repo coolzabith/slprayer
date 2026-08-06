@@ -1,11 +1,11 @@
-import { CalendarDays, Compass, ListChecks, MapPin, Settings, Volume2, VolumeX } from 'lucide-react'
+import { CalendarDays, Compass, ListChecks, MapPin, RefreshCcw, Settings, Volume2, VolumeX } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { usePrayerTimes } from '../hooks/usePrayerTimes'
 import { clockTime, friendlyDate } from '../utils/date'
 import { formatPrayerTime, remaining } from '../utils/prayer'
 import { availableMonths, scheduleForMonth } from '../hooks/usePrayerTimes'
-import { useQibla } from '../hooks/useQibla'
+import { useNativeQibla } from '../hooks/useNativeQibla'
 import MonthPicker from './MonthPicker'
 import type { useFuturisticSound } from '../hooks/useFuturisticSound'
 import type { useThemeVariant } from '../hooks/useThemeVariant'
@@ -20,10 +20,11 @@ type MobileProps = {
 
 export default function MobileDashboard({ now, soundControls, themeControls }: MobileProps) {
   const { today, entries, current, next, status } = usePrayerTimes(now)
-  const qibla = useQibla()
   const [activeTab, setActiveTab] = useState<'today' | 'table' | 'qibla' | 'settings'>('today')
   const [selectedMonth, setSelectedMonth] = useState(() => availableMonths.find(month => month.value === today.date.slice(0, 7))?.value ?? availableMonths[0].value)
   const [userName, setUserName] = useState(() => window.localStorage.getItem(USER_NAME_KEY) || 'Zabith')
+  const qibla = useNativeQibla(activeTab === 'qibla')
+  const navClass = qibla.isNativeAvailable ? 'four-items' : 'three-items'
   const tableDays = scheduleForMonth(selectedMonth)
   const displayName = userName.trim() || 'Zabith'
   const go = (tab: typeof activeTab) => {
@@ -34,16 +35,11 @@ export default function MobileDashboard({ now, soundControls, themeControls }: M
     setUserName(value)
     window.localStorage.setItem(USER_NAME_KEY, value)
   }
-  const requestCompassPermission = async () => {
-    soundControls.blip()
-    const permissionApi = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<'granted' | 'denied'> }
-    if (permissionApi.requestPermission) await permissionApi.requestPermission()
-  }
 
   return <main className="mobile-app">
     <header className="mobile-header">
       <div><p>ASSALAMU ALAIKUM</p><h1>{displayName}, <em>Pray First.</em></h1></div>
-      <button className="location-button" onClick={() => go('qibla')} aria-label="Open Qibla"><Compass size={18}/></button>
+      {qibla.isNativeAvailable && <button className="location-button" onClick={() => go('qibla')} aria-label="Open Qibla"><Compass size={18}/></button>}
     </header>
 
     <div className="mobile-date"><CalendarDays size={13}/><span>{friendlyDate(now)}</span><i/><strong>{clockTime(now)}</strong></div>
@@ -76,15 +72,24 @@ export default function MobileDashboard({ now, soundControls, themeControls }: M
       <div className="mobile-table-scroll">{tableDays.map(day => <div key={day.date} className={day.date === today.date ? 'today-row' : ''}><b>{day.date.slice(8)}</b><span>{formatPrayerTime(day.fajr)}</span><span>{formatPrayerTime(day.dhuhr)}</span><span>{formatPrayerTime(day.asr)}</span><span>{formatPrayerTime(day.maghrib)}</span><span>{formatPrayerTime(day.isha)}</span></div>)}</div>
     </motion.section>}
 
-    {activeTab === 'qibla' && <motion.section className="qibla-page" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+    {activeTab === 'qibla' && qibla.isNativeAvailable && <motion.section className="qibla-page" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
       <div className="qibla-dial">
-        <div className="qibla-needle" style={{ transform: `rotate(${qibla.direction}deg)` }}><Compass size={28}/></div>
-        <span>N</span><strong>{Math.round(qibla.bearing)}°</strong>
+        <div className="qibla-needle" style={{ transform: `rotate(${qibla.state.arrowRotation ?? 0}deg)` }}><Compass size={28}/></div>
+        <span>N</span><strong>{Math.round(qibla.state.qiblaBearing ?? 0)}°</strong>
       </div>
-      <h2>{qibla.aligned ? 'Aligned to Qibla' : 'Turn until the arrow points up'}</h2>
-      <p>{qibla.accuracyText}</p>
-      {qibla.error && <p className="qibla-error">{qibla.error}</p>}
-      <button className="mobile-primary" onClick={requestCompassPermission}><MapPin size={16}/> Improve accuracy</button>
+      <h2>{qibla.state.aligned ? 'Aligned to Qibla' : 'Turn until the arrow points up'}</h2>
+      <p>{qibla.state.locationAccuracy != null ? `GPS +/- ${Math.round(qibla.state.locationAccuracy)}m` : 'Waiting for precise Android location'}</p>
+      <p>{qibla.state.sensorAccuracyText ?? 'Waiting for compass'}{qibla.state.declination != null ? ` · Declination ${qibla.state.declination.toFixed(1)}°` : ''}</p>
+      {qibla.state.error && <p className="qibla-error">{qibla.state.error}</p>}
+      <div className="qibla-actions">
+        <button className="mobile-primary" onClick={() => { soundControls.blip(); void qibla.requestPermissions() }}><MapPin size={16}/> Location</button>
+        <button className="mobile-primary" onClick={() => { soundControls.blip(); void qibla.refresh() }}><RefreshCcw size={16}/> Refresh</button>
+      </div>
+      <div className="qibla-debug">
+        <span>Heading {Math.round(qibla.state.heading ?? 0)}°</span>
+        <span>Arrow {Math.round(qibla.state.arrowRotation ?? 0)}°</span>
+        {qibla.state.latitude != null && <span>{qibla.state.latitude.toFixed(4)}, {qibla.state.longitude?.toFixed(4)}</span>}
+      </div>
     </motion.section>}
 
     {activeTab === 'settings' && <motion.section className="mobile-settings-page" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
@@ -99,10 +104,10 @@ export default function MobileDashboard({ now, soundControls, themeControls }: M
       </div>
     </motion.section>}
 
-    <nav className="mobile-nav four-items">
+    <nav className={`mobile-nav ${navClass}`}>
       <button className={activeTab === 'today' ? 'selected' : ''} onClick={() => go('today')}><CalendarDays size={17}/><span>Today</span></button>
       <button className={activeTab === 'table' ? 'selected' : ''} onClick={() => go('table')}><ListChecks size={17}/><span>Table</span></button>
-      <button className={activeTab === 'qibla' ? 'selected' : ''} onClick={() => go('qibla')}><Compass size={17}/><span>Qibla</span></button>
+      {qibla.isNativeAvailable && <button className={activeTab === 'qibla' ? 'selected' : ''} onClick={() => go('qibla')}><Compass size={17}/><span>Qibla</span></button>}
       <button className={activeTab === 'settings' ? 'selected' : ''} onClick={() => go('settings')}><Settings size={17}/><span>Settings</span></button>
     </nav>
   </main>
