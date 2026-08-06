@@ -90,12 +90,31 @@ select { color: #e8fbff; background: #101a29e8; border: 1px solid #9defff30; bor
 .mobile-nav.three-items { grid-template-columns: repeat(3, 1fr); }
 .mobile-nav.four-items { grid-template-columns: repeat(4, 1fr); }
 .qibla-page, .mobile-settings-page, .mobile-table-card { border: 1px solid #9fdfee20; border-radius: 18px; background: #0e1723a6; box-shadow: 0 12px 30px #00000027; }
-.qibla-page { margin-top: 28px; padding: 20px; text-align: center; }
-.qibla-dial { width: min(74vw, 300px); aspect-ratio: 1; display: grid; place-items: center; margin: 18px auto; position: relative; border: 1px solid #8feeff3d; border-radius: 50%; background: radial-gradient(circle, #102536, #070b14 70%); box-shadow: inset 0 0 38px color-mix(in srgb, var(--accent) 16%, transparent), 0 0 36px #00000050; }
-.qibla-dial:before { content: ''; position: absolute; inset: 18px; border: 1px dashed #8feeff2d; border-radius: 50%; animation: spin 18s linear infinite; }
-.qibla-needle { z-index: 1; width: 72px; height: 72px; display: grid; place-items: center; color: var(--accent-hot); border: 1px solid color-mix(in srgb, var(--accent-hot) 55%, transparent); border-radius: 50%; background: #1a1f2bd9; box-shadow: 0 0 28px color-mix(in srgb, var(--accent-hot) 28%, transparent); transition: transform .35s ease; }
-.qibla-dial > span { position: absolute; top: 15px; color: #86a0b8; font: 10px 'DM Mono', monospace; }
-.qibla-dial > strong { position: absolute; bottom: 18px; color: #e8fbff; font: 18px 'DM Mono', monospace; }
+.qibla-page { margin-top: 24px; padding: 18px; text-align: center; overflow: hidden; position: relative; }
+.qibla-page:before { content: ''; position: absolute; inset: -40% -20% auto; height: 190px; background: conic-gradient(from 120deg, transparent, color-mix(in srgb, var(--accent) 24%, transparent), transparent, color-mix(in srgb, var(--accent-hot) 18%, transparent), transparent); filter: blur(28px); opacity: .72; animation: spin 15s linear infinite; pointer-events: none; }
+.qibla-kicker { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; margin-bottom: 8px; border: 1px solid #9fdfee1b; border-radius: 13px; background: #08111d9c; color: #86a0b8; font: 8px 'DM Mono', monospace; letter-spacing: .13em; }
+.qibla-kicker b { color: var(--accent); font-weight: 500; }
+.qibla-dial { width: min(76vw, 318px); aspect-ratio: 1; display: grid; place-items: center; margin: 16px auto 18px; position: relative; border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent); border-radius: 50%; background: radial-gradient(circle at 50% 50%, #18293be8 0 10%, #0a1827e8 29%, #050913 64%, #02040a 100%); box-shadow: inset 0 0 22px color-mix(in srgb, var(--accent) 22%, transparent), inset 0 0 70px #000000aa, 0 0 42px color-mix(in srgb, var(--accent) 20%, transparent), 0 24px 40px #00000060; }
+.qibla-dial:before { content: ''; position: absolute; inset: 13px; border-radius: 50%; border: 1px dashed color-mix(in srgb, var(--accent) 28%, transparent); box-shadow: inset 0 0 24px color-mix(in srgb, var(--accent-two) 12%, transparent); animation: spin 26s linear infinite reverse; }
+.qibla-dial:after { content: ''; position: absolute; inset: 43px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent-hot) 22%, transparent); background: radial-gradient(circle, transparent 58%, color-mix(in srgb, var(--accent) 8%, transparent)); }
+.qibla-sweep { position: absolute; inset: 9px; border-radius: 50%; background: conic-gradient(from 0deg, color-mix(in srgb, var(--accent) 28%, transparent), transparent 16%, transparent 100%); opacity: .55; animation: spin 5.5s linear infinite; mask-image: radial-gradient(circle, transparent 0 42%, #000 43% 100%); }
+.qibla-crosshair i { position: absolute; left: 50%; top: 13%; bottom: 13%; width: 1px; background: linear-gradient(transparent, color-mix(in srgb, var(--accent) 30%, transparent), transparent); }
+.qibla-crosshair i:last-child { top: 50%; left: 13%; right: 13%; bottom: auto; width: auto; height: 1px; }
+.qibla-ticks { position: absolute; inset: 0; border-radius: 50%; }
+.qibla-ticks i { position: absolute; left: 50%; top: 4px; width: 1px; height: 13px; transform-origin: 0 calc(min(76vw, 318px) / 2 - 4px); background: color-mix(in srgb, var(--accent) 30%, transparent); }
+.qibla-ticks i:nth-child(3n) { height: 20px; background: color-mix(in srgb, var(--accent-hot) 52%, transparent); box-shadow: 0 0 8px color-mix(in srgb, var(--accent-hot) 32%, transparent); }
+.qibla-north, .qibla-cardinal { position: absolute; z-index: 2; color: #e8fbff; font: 11px 'DM Mono', monospace; letter-spacing: .14em; text-shadow: 0 0 12px var(--accent); }
+.qibla-north { top: 18px; }
+.qibla-cardinal.east { right: 20px; }
+.qibla-cardinal.south { bottom: 18px; }
+.qibla-cardinal.west { left: 20px; }
+.qibla-needle { z-index: 3; width: 178px; height: 178px; position: absolute; display: grid; place-items: center; color: var(--accent-hot); transition: transform .35s ease; filter: drop-shadow(0 0 22px color-mix(in srgb, var(--accent-hot) 44%, transparent)); }
+.qibla-needle b { position: absolute; top: -2px; width: 0; height: 0; border-left: 19px solid transparent; border-right: 19px solid transparent; border-bottom: 93px solid var(--accent-hot); filter: drop-shadow(0 0 18px var(--accent-hot)); }
+.qibla-needle em { position: absolute; bottom: 21px; width: 11px; height: 46px; border-radius: 99px; background: color-mix(in srgb, var(--accent-hot) 38%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--accent-hot) 42%, transparent); }
+.qibla-needle svg { position: relative; z-index: 2; width: 66px; height: 66px; padding: 17px; border-radius: 50%; color: #07101a; background: radial-gradient(circle, #fff4c9, var(--accent-hot)); box-shadow: 0 0 22px color-mix(in srgb, var(--accent-hot) 48%, transparent), inset 0 1px #ffffff90; }
+.qibla-core { position: absolute; z-index: 4; bottom: 58px; display: grid; place-items: center; gap: 2px; min-width: 82px; padding: 6px 10px; border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent); border-radius: 999px; background: #07111ed9; box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 22%, transparent), inset 0 1px #d7fbff1d; }
+.qibla-core small { color: #86a0b8; font: 7px 'DM Mono', monospace; letter-spacing: .17em; }
+.qibla-core strong { color: #e8fbff; font: 15px 'DM Mono', monospace; }
 .qibla-page h2 { margin: 0 0 8px; font-size: 21px; letter-spacing: -.03em; }
 .qibla-page p { margin: 0 auto 10px; max-width: 280px; color: #8fa4b8; font-size: 12px; }
 .qibla-error { color: #ffd166 !important; }

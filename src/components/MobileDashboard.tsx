@@ -73,9 +73,20 @@ export default function MobileDashboard({ now, soundControls, themeControls }: M
     </motion.section>}
 
     {activeTab === 'qibla' && qibla.isNativeAvailable && <motion.section className="qibla-page" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+      <div className="qibla-kicker"><span>TRUE NORTH LOCK</span><b>{qibla.state.sensorAccuracyText ?? 'SCANNING'}</b></div>
       <div className="qibla-dial">
-        <div className="qibla-needle" style={{ transform: `rotate(${qibla.state.arrowRotation ?? 0}deg)` }}><Compass size={28}/></div>
-        <span>N</span><strong>{Math.round(qibla.state.qiblaBearing ?? 0)}°</strong>
+        <div className="qibla-sweep"/>
+        <div className="qibla-crosshair"><i/><i/></div>
+        <div className="qibla-ticks">{Array.from({ length: 36 }, (_, index) => <i key={index} style={{ transform: `rotate(${index * 10}deg)` }}/>)}</div>
+        <span className="qibla-north">N</span>
+        <span className="qibla-cardinal east">E</span><span className="qibla-cardinal south">S</span><span className="qibla-cardinal west">W</span>
+        <div className="qibla-needle" style={{ transform: `rotate(${qibla.state.arrowRotation ?? 0}deg)` }}>
+          <b/><Compass size={30}/><em/>
+        </div>
+        <div className="qibla-core">
+          <small>QIBLA</small>
+          <strong>{Math.round(qibla.state.qiblaBearing ?? 0)}°</strong>
+        </div>
       </div>
       <h2>{qibla.state.aligned ? 'Aligned to Qibla' : 'Turn until the arrow points up'}</h2>
       <p>{qibla.state.locationAccuracy != null ? `GPS +/- ${Math.round(qibla.state.locationAccuracy)}m` : 'Waiting for precise Android location'}</p>
