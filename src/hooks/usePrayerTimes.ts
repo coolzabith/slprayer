@@ -1,23 +1,21 @@
 import { useMemo } from 'react'
-import august from '../data/august.json'
-import september from '../data/september.json'
-import october from '../data/october.json'
-import november from '../data/november.json'
-import december from '../data/december.json'
-import january from '../data/january.json'
-import february from '../data/february.json'
-import march from '../data/march.json'
-import april from '../data/april.json'
-import may from '../data/may.json'
-import june from '../data/june.json'
-import july from '../data/july.json'
 import { dateKey } from '../utils/date'
 import { parsePrayerTime, prayers, type DaySchedule, type PrayerName } from '../utils/prayer'
 
-const schedules: DaySchedule[] = [
-  ...august, ...september, ...october, ...november, ...december,
-  ...january, ...february, ...march, ...april, ...may, ...june, ...july,
-]
+const scheduleFiles = import.meta.glob('../data/*/*.json', { eager: true, import: 'default' }) as Record<string, DaySchedule[]>
+
+export const schedules: DaySchedule[] = Object.values(scheduleFiles)
+  .flat()
+  .sort((a, b) => a.date.localeCompare(b.date))
+
+export const availableMonths = Array.from(new Set(schedules.map(day => day.date.slice(0, 7))))
+  .sort()
+  .map(value => {
+    const [year, month] = value.split('-').map(Number)
+    return { value, label: new Date(year, month - 1, 1).toLocaleDateString('en', { month: 'long', year: 'numeric' }) }
+  })
+
+export const scheduleForMonth = (month: string) => schedules.filter(day => day.date.startsWith(month))
 
 export function usePrayerTimes(now: Date) {
   return useMemo(() => {
