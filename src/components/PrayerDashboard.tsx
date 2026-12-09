@@ -20,7 +20,7 @@ type DashboardProps = {
 
 export default function PrayerDashboard({ now, soundControls, themeControls }: DashboardProps) {
   const { today, entries, current, next, currentIndex, status } = usePrayerTimes(now)
-  const [selectedMonth, setSelectedMonth] = useState(() => availableMonths.find(month => month.value === today.date.slice(0, 7))?.value ?? availableMonths[0].value)
+  const [selectedMonth, setSelectedMonth] = useState(() => availableMonths.find(month => month.value === today.date.slice(0, 2))?.value ?? availableMonths[0].value)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [tableOpen, setTableOpen] = useState(false)
   const tableDays = scheduleForMonth(selectedMonth)
@@ -40,9 +40,10 @@ export default function PrayerDashboard({ now, soundControls, themeControls }: D
         <span>{theme.label}</span><i>{theme.colors.map(color => <b key={color} style={{ background: color }}/>)}</i>
       </button>)}</div>
       <div className="toggle-grid">
-        <button className={soundControls.enabled ? 'selected' : ''} onClick={() => soundControls.setEnabled(!soundControls.enabled)}>{soundControls.enabled ? <Volume2 size={17}/> : <VolumeX size={17}/>} Button sounds</button>
-        <button className={soundControls.orbitEnabled ? 'selected' : ''} onClick={() => soundControls.setOrbitEnabled(!soundControls.orbitEnabled)}>Orbit sound</button>
+        <button className={soundControls.enabled ? 'selected' : ''} onClick={() => { soundControls.previewButtonSound(); soundControls.setEnabled(!soundControls.enabled) }}>{soundControls.enabled ? <Volume2 size={17}/> : <VolumeX size={17}/>} Button sounds</button>
+        <button className={soundControls.prayerTransitionEnabled ? 'selected' : ''} onClick={() => { soundControls.previewPrayerTransitionSound(); soundControls.setPrayerTransitionEnabled(!soundControls.prayerTransitionEnabled) }}>{soundControls.prayerTransitionEnabled ? <Volume2 size={17}/> : <VolumeX size={17}/>} Prayer change sound</button>
       </div>
+      <div className="sound-picker"><span>PRAYER CHANGE SOUND</span><strong>{soundControls.prayerTransitionFileName}</strong><div><button onClick={() => void soundControls.pickPrayerTransitionSound()}>Choose from files</button><button onClick={() => soundControls.previewPrayerTransitionSound()}>Preview</button></div></div>
     </motion.section>}
     <motion.section className="hero glass" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .55, ease: 'easeOut' }}>
       <div className="hero-label"><span className="pulse-ring"/> LIVE PRAYER STATUS</div>
@@ -52,7 +53,7 @@ export default function PrayerDashboard({ now, soundControls, themeControls }: D
     <section className="prayer-grid">{entries.map((entry) => <PrayerCard key={entry.key} name={entry.name} icon={entry.icon} time={today[entry.key]} status={status(entry.name)}/>)}</section>
     {tableOpen && <motion.section className="prayer-table glass" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
       <div className="table-head"><span>{availableMonths.find(month => month.value === selectedMonth)?.label}</span><MonthPicker months={availableMonths} value={selectedMonth} onChange={chooseMonth}/><strong>{tableDays.length} days</strong></div>
-      <div className="table-scroll"><table><thead><tr><th>Date</th><th>Fajr</th><th>Sunrise</th><th>Dhuhr</th><th>Asr</th><th>Maghrib</th><th>Isha</th></tr></thead><tbody>{tableDays.map(day => <tr key={day.date} className={day.date === today.date ? 'today-row' : ''}><td>{day.date}</td><td>{formatPrayerTime(day.fajr)}</td><td>{formatPrayerTime(day.sunrise)}</td><td>{formatPrayerTime(day.dhuhr)}</td><td>{formatPrayerTime(day.asr)}</td><td>{formatPrayerTime(day.maghrib)}</td><td>{formatPrayerTime(day.isha)}</td></tr>)}</tbody></table></div>
+      <div className="table-scroll"><table><thead><tr><th>Date</th><th>Fajr</th><th>Sunrise</th><th>Dhuhr</th><th>Asr</th><th>Maghrib</th><th>Isha</th></tr></thead><tbody>{tableDays.map(day => <tr key={day.date} className={day.date === today.date ? 'today-row' : ''}><td>{day.date.slice(3)}</td><td>{formatPrayerTime(day.fajr)}</td><td>{formatPrayerTime(day.sunrise)}</td><td>{formatPrayerTime(day.dhuhr)}</td><td>{formatPrayerTime(day.asr)}</td><td>{formatPrayerTime(day.maghrib)}</td><td>{formatPrayerTime(day.isha)}</td></tr>)}</tbody></table></div>
     </motion.section>}
     <footer><span>DATA-DRIVEN PRAYER SCHEDULE</span><i/> <span>COLOMBO · SRI LANKA</span></footer>
   </main>

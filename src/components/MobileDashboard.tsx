@@ -21,7 +21,7 @@ type MobileProps = {
 export default function MobileDashboard({ now, soundControls, themeControls }: MobileProps) {
   const { today, entries, current, next, status } = usePrayerTimes(now)
   const [activeTab, setActiveTab] = useState<'today' | 'table' | 'qibla' | 'settings'>('today')
-  const [selectedMonth, setSelectedMonth] = useState(() => availableMonths.find(month => month.value === today.date.slice(0, 7))?.value ?? availableMonths[0].value)
+  const [selectedMonth, setSelectedMonth] = useState(() => availableMonths.find(month => month.value === today.date.slice(0, 2))?.value ?? availableMonths[0].value)
   const [userName, setUserName] = useState(() => window.localStorage.getItem(USER_NAME_KEY) || 'Zabith')
   const qibla = useNativeQibla(activeTab === 'qibla')
   const navClass = qibla.isNativeAvailable ? 'four-items' : 'three-items'
@@ -69,7 +69,7 @@ export default function MobileDashboard({ now, soundControls, themeControls }: M
     {activeTab === 'table' && <motion.section className="mobile-table-card mobile-table-page" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
       <div className="mobile-table-top"><span>MONTH TABLE</span><MonthPicker months={availableMonths} value={selectedMonth} onChange={value => { soundControls.blip(); setSelectedMonth(value) }} compact/></div>
       <div className="mobile-table-labels"><b>Day</b><span>Fajr</span><span>Dhuhr</span><span>Asr</span><span>Maghrib</span><span>Isha</span></div>
-      <div className="mobile-table-scroll">{tableDays.map(day => <div key={day.date} className={day.date === today.date ? 'today-row' : ''}><b>{day.date.slice(8)}</b><span>{formatPrayerTime(day.fajr)}</span><span>{formatPrayerTime(day.dhuhr)}</span><span>{formatPrayerTime(day.asr)}</span><span>{formatPrayerTime(day.maghrib)}</span><span>{formatPrayerTime(day.isha)}</span></div>)}</div>
+      <div className="mobile-table-scroll">{tableDays.map(day => <div key={day.date} className={day.date === today.date ? 'today-row' : ''}><b>{day.date.slice(3)}</b><span>{formatPrayerTime(day.fajr)}</span><span>{formatPrayerTime(day.dhuhr)}</span><span>{formatPrayerTime(day.asr)}</span><span>{formatPrayerTime(day.maghrib)}</span><span>{formatPrayerTime(day.isha)}</span></div>)}</div>
     </motion.section>}
 
     {activeTab === 'qibla' && qibla.isNativeAvailable && <motion.section className="qibla-page" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
@@ -110,9 +110,10 @@ export default function MobileDashboard({ now, soundControls, themeControls }: M
         <span>{theme.label}</span><i>{theme.colors.map(color => <b key={color} style={{ background: color }}/>)}</i>
       </button>)}</div>
       <div className="toggle-grid mobile-toggle-grid">
-        <button className={soundControls.enabled ? 'selected' : ''} onClick={() => soundControls.setEnabled(!soundControls.enabled)}>{soundControls.enabled ? <Volume2 size={17}/> : <VolumeX size={17}/>} Button sounds</button>
-        <button className={soundControls.orbitEnabled ? 'selected' : ''} onClick={() => soundControls.setOrbitEnabled(!soundControls.orbitEnabled)}>Orbit sound</button>
+        <button className={soundControls.enabled ? 'selected' : ''} onClick={() => { soundControls.previewButtonSound(); soundControls.setEnabled(!soundControls.enabled) }}>{soundControls.enabled ? <Volume2 size={17}/> : <VolumeX size={17}/>} Button sounds</button>
+        <button className={soundControls.prayerTransitionEnabled ? 'selected' : ''} onClick={() => { soundControls.previewPrayerTransitionSound(); soundControls.setPrayerTransitionEnabled(!soundControls.prayerTransitionEnabled) }}>{soundControls.prayerTransitionEnabled ? <Volume2 size={17}/> : <VolumeX size={17}/>} Prayer change sound</button>
       </div>
+      <div className="sound-picker"><span>PRAYER CHANGE SOUND</span><strong>{soundControls.prayerTransitionFileName}</strong><div><button onClick={() => void soundControls.pickPrayerTransitionSound()}>Choose from files</button><button onClick={() => soundControls.previewPrayerTransitionSound()}>Preview</button></div></div>
     </motion.section>}
 
     <nav className={`mobile-nav ${navClass}`}>

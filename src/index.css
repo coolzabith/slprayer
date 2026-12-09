@@ -33,6 +33,15 @@ footer { display: flex; gap: 11px; align-items: center; justify-content: center;
 @media (max-width: 430px) { .shell { width: calc(100% - 22px); padding-top: 15px; }.brand { gap: 8px; }.brand-mark { width: 34px; height: 34px; border-radius: 10px; }.brand p { font-size: 8px; }.brand h1 { font-size: 12px; }.date-area { font-size: 8px; gap: 5px; }.date-area > span { max-width: 105px; }.hero { padding: 18px 15px; }.hero-label { font-size: 8px; }.hero-grid { gap: 19px 0; margin-top: 18px; }.now-block h2 { font-size: 34px; }.now-block time, .next-block time { font-size: 12px; }.next-block { padding-left: 12px; }.next-block h3 { font-size: 18px; }.next-block p { font-size: 9px; margin-top: 13px; }.countdown { padding-top: 17px; }.countdown strong { font-size: 31px; }.timeline { margin: 24px 0 26px; }.timeline-heading { margin-bottom: 18px; }.timeline-point b { font-size: 7px; }.prayer-grid { gap: 9px; }.prayer-card { min-height: 168px; padding: 14px; border-radius: 16px; }.prayer-card h3 { margin-top: 22px; }.prayer-card time { font-size: 14px; }.prayer-card:last-child { min-height: 132px; } footer { margin-top: 23px; font-size: 7px; gap: 7px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
 
+/* Mobile WebViews benefit more from a quiet GPU than from ambient motion. */
+@media (max-width: 780px) {
+  .background *, .mobile-orbit *, .live-dot, .pulse-ring,
+  .prayer-card, .prayer-card::after { animation: none !important; }
+  .stars i:nth-child(n + 25) { display: none; }
+  .aurora { filter: blur(32px); }
+  .mobile-nav { backdrop-filter: none; }
+}
+
 body { --accent: #00e5ff; --accent-two: #7b61ff; --accent-hot: #ffd166; --accent-good: #00ff9d; }
 body[data-theme='emerald'] { --accent: #00ff9d; --accent-two: #00e5ff; --accent-hot: #ffd166; --accent-good: #79ffcb; }
 body[data-theme='gold'] { --accent: #ffd166; --accent-two: #ff7a59; --accent-hot: #00e5ff; --accent-good: #00ff9d; }
@@ -73,6 +82,7 @@ select { color: #e8fbff; background: #101a29e8; border: 1px solid #9defff30; bor
 .theme-grid button, .toggle-grid button, .mobile-primary { border: 1px solid #9defff26; border-radius: 13px; color: #c9d8e5; background: #101a29c9; padding: 12px; font: 12px 'Space Grotesk', sans-serif; }
 .theme-grid button { display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; }
 .theme-grid button.selected, .toggle-grid button.selected { border-color: color-mix(in srgb, var(--accent) 60%, transparent); color: #f1feff; box-shadow: inset 0 0 18px color-mix(in srgb, var(--accent) 16%, transparent), 0 0 18px color-mix(in srgb, var(--accent) 12%, transparent); }
+.sound-picker { margin-top: 12px; }.sound-picker > span { display: block; margin-bottom: 6px; color: #7f98af; font: 9px 'DM Mono', monospace; letter-spacing: .14em; }.sound-picker > strong { display: block; margin-bottom: 9px; overflow: hidden; color: #d8e8f2; font: 11px 'DM Mono', monospace; text-overflow: ellipsis; white-space: nowrap; }.sound-picker > div { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }.sound-picker button { border: 1px solid #9defff26; border-radius: 11px; padding: 9px; color: #d4e6f1; background: #101a29c9; font: 11px 'Space Grotesk', sans-serif; }.sound-picker button:active { border-color: color-mix(in srgb, var(--accent) 65%, transparent); color: #f1feff; }
 .theme-grid i { display: flex; gap: 4px; font-style: normal; }
 .theme-grid b { width: 12px; height: 12px; border-radius: 50%; display: block; box-shadow: 0 0 9px currentColor; }
 .toggle-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }

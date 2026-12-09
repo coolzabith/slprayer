@@ -2,18 +2,18 @@ import { useMemo } from 'react'
 import { dateKey } from '../utils/date'
 import { parsePrayerTime, prayers, type DaySchedule, type PrayerName } from '../utils/prayer'
 
-const scheduleFiles = import.meta.glob('../data/*/*.json', { eager: true, import: 'default' }) as Record<string, DaySchedule[]>
+const scheduleFiles = import.meta.glob('../data/*.json', { eager: true, import: 'default' }) as Record<string, DaySchedule[]>
 
 export const schedules: DaySchedule[] = Object.values(scheduleFiles)
   .flat()
   .sort((a, b) => a.date.localeCompare(b.date))
 
-export const availableMonths = Array.from(new Set(schedules.map(day => day.date.slice(0, 7))))
+export const availableMonths = Array.from(new Set(schedules.map(day => day.date.slice(0, 2))))
   .sort()
-  .map(value => {
-    const [year, month] = value.split('-').map(Number)
-    return { value, label: new Date(year, month - 1, 1).toLocaleDateString('en', { month: 'long', year: 'numeric' }) }
-  })
+  .map(value => ({ value, label: [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ][Number(value) - 1] }))
 
 export const scheduleForMonth = (month: string) => schedules.filter(day => day.date.startsWith(month))
 

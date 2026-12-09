@@ -1,7 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 const SOUND_KEY = 'slprayer:futuristic-sounds'
-const ORBIT_SOUND_KEY = 'slprayer:orbit-sound'
+const PRAYER_TRANSITION_SOUND_KEY = 'slprayer:prayer-transition-sound'
+
+type NativeSoundBridge = {
+  getPrayerTransitionSound?: () => Promise<{ enabled: boolean; fileName?: string }>
+  setPrayerTransitionSound?: (options: { enabled: boolean }) => Promise<{ enabled: boolean }>
+  pickPrayerTransitionSound?: () => Promise<{ fileName: string }>
+  previewPrayerTransitionSound?: () => Promise<void>
+}
+
+const nativeSoundBridge = () => (window as typeof window & {
+  Capacitor?: { Plugins?: { NativeQibla?: NativeSoundBridge } }
+}).Capacitor?.Plugins?.NativeQibla
 
 const readStoredBool = (key: string, fallback: boolean) => {
   if (typeof window === 'undefined') return fallback
@@ -12,7 +23,18 @@ const readStoredBool = (key: string, fallback: boolean) => {
 export function useFuturisticSound() {
   const audioRef = useRef<AudioContext | null>(null)
   const [enabled, setEnabledState] = useState(() => readStoredBool(SOUND_KEY, true))
-  const [orbitEnabled, setOrbitEnabledState] = useState(() => readStoredBool(ORBIT_SOUND_KEY, false))
+  const [prayerTransitionEnabled, setPrayerTransitionEnabledState] = useState(() => readStoredBool(PRAYER_TRANSITION_SOUND_KEY, true))
+  const [prayerTransitionFileName, setPrayerTransitionFileName] = useState('Default futuristic tone')
+
+  useEffect(() => {
+    const plugin = nativeSoundBridge()
+    if (!plugin?.getPrayerTransitionSound) return
+    void plugin.getPrayerTransitionSound().then(({ enabled, fileName }) => {
+      window.localStorage.setItem(PRAYER_TRANSITION_SOUND_KEY, String(enabled))
+      setPrayerTransitionEnabledState(enabled)
+      setPrayerTransitionFileName(fileName || 'Default futuristic tone')
+    })
+  }, [])
 
   const context = useCallback(() => {
     const AudioCtor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
@@ -21,9 +43,7 @@ export function useFuturisticSound() {
     return audioRef.current
   }, [])
 
-  const blip = useCallback((variant: 'tap' | 'orbit' = 'tap') => {
-    if (!enabled && variant === 'tap') return
-    if (!orbitEnabled && variant === 'orbit') return
+  const play = useCallback((variant: 'tap' | 'orbit' = 'tap') => {
     const ctx = context()
     if (!ctx) return
     void ctx.resume()
@@ -44,24 +64,50 @@ export function useFuturisticSound() {
     gain.connect(ctx.destination)
     osc.start(now)
     osc.stop(now + (variant === 'orbit' ? 0.45 : 0.18))
-  }, [context, enabled, orbitEnabled])
+  }, [context])
 
-  useEffect(() => {
-    if (!orbitEnabled) return
-    blip('orbit')
-    const timer = window.setInterval(() => blip('orbit'), 8500)
-    return () => window.clearInterval(timer)
-  }, [blip, orbitEnabled])
+  const blip = useCallback((variant: 'tap' | 'orbit' = 'tap') => {
+    if (!enabled) return
+    play(variant)
+  }, [enabled, play])
 
   const setEnabled = (value: boolean) => {
     window.localStorage.setItem(SOUND_KEY, String(value))
     setEnabledState(value)
   }
 
-  const setOrbitEnabled = (value: boolean) => {
-    window.localStorage.setItem(ORBIT_SOUND_KEY, String(value))
-    setOrbitEnabledState(value)
+  const setPrayerTransitionEnabled = (value: boolean) => {
+    window.localStorage.setItem(PRAYER_TRANSITION_SOUND_KEY, String(value))
+    setPrayerTransitionEnabledState(value)
+    void nativeSoundBridge()?.setPrayerTransitionSound?.({ enabled: value })
   }
 
-  return { enabled, setEnabled, orbitEnabled, setOrbitEnabled, blip }
+  const previewButtonSound = () => play('tap')
+  const previewPrayerTransitionSound = () => {
+    const nativePreview = nativeSoundBridge()?.previewPrayerTransitionSound
+    if (nativePreview) {
+      void nativePreview()
+      return
+    }
+    play('tap')
+    window.setTimeout(() => play('orbit'), 105)
+  }
+
+  const pickPrayerTransitionSound = async () => {
+    const picker = nativeSoundBridge()?.pickPrayerTransitionSound
+    if (!picker) return
+    try {
+      const { fileName } = await picker()
+      setPrayerTransitionFileName(fileName)
+    } catch {
+      // Closing the Android picker without selecting a file leaves the current sound unchanged.
+    }
+  }
+
+  return {
+    enabled, setEnabled,
+    prayerTransitionEnabled, setPrayerTransitionEnabled,
+    prayerTransitionFileName, pickPrayerTransitionSound,
+    previewButtonSound, previewPrayerTransitionSound, blip,
+  }
 }

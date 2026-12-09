@@ -1,14 +1,18 @@
-import { useEffect, useState } from 'react'
 import Background from './components/Background'
 import MobileDashboard from './components/MobileDashboard'
 import PrayerDashboard from './components/PrayerDashboard'
 import { useFuturisticSound } from './hooks/useFuturisticSound'
+import { useIsMobile } from './hooks/useMediaQuery'
+import { useLiveClock } from './hooks/useLiveClock'
 import { useThemeVariant } from './hooks/useThemeVariant'
 
 export default function App() {
-  const [now, setNow] = useState(() => new Date())
+  const now = useLiveClock()
+  const isMobile = useIsMobile()
   const themeControls = useThemeVariant()
   const soundControls = useFuturisticSound()
-  useEffect(() => { const timer = window.setInterval(() => setNow(new Date()), 1000); return () => window.clearInterval(timer) }, [])
-  return <><Background/><PrayerDashboard now={now} themeControls={themeControls} soundControls={soundControls}/><MobileDashboard now={now} themeControls={themeControls} soundControls={soundControls}/></>
+  return <><Background/>{isMobile
+    ? <MobileDashboard now={now} themeControls={themeControls} soundControls={soundControls}/>
+    : <PrayerDashboard now={now} themeControls={themeControls} soundControls={soundControls}/>
+  }</>
 }
